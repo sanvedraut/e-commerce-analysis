@@ -1,0 +1,10 @@
+# Ignore large transaction dataset CSVs
+ecommerce_data.csv
+ecommerce_cleaned.csv
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
