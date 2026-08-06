@@ -1,6 +1,14 @@
-# E-commerce Cohort & RFM Analysis Project
+# UK E-commerce Customer Analytics Project
 
-An end-to-end data analysis project focusing on transaction data from a UK-based online retail store. This project cleans the raw transactions, performs exploratory data analysis (EDA), segments customers using Recency, Frequency, and Monetary (RFM) analysis, tracks monthly retention using Cohort Analysis, and prepares datasets for dashboarding in Tableau.
+An end-to-end data science and business intelligence project focusing on transaction data from a UK-based online retail store. This project cleans raw transactions, performs exploratory data analysis (EDA), segments customers using Recency, Frequency, and Monetary (RFM) analysis, tracks monthly retention using Cohort Analysis, and structures datasets for Tableau visualization.
+
+---
+
+## 📂 Key Deliverables
+
+*   📄 **[Project Presentation PDF (UK-E-commerce-Customer-Analytics.pdf)](UK-E-commerce-Customer-Analytics.pdf)** ── Executive slides summarizing goals, methodology, results, and strategic suggestions.
+*   📊 **[Interactive Web Dashboard (dashboard.html)](dashboard.html)** ── A self-contained, responsive analytics dashboard featuring 6 interactive charts with tooltips and print-to-PDF styles.
+*   📝 **[Comprehensive Project Report (report.pdf)](report.pdf)** ── A 7-page publication-quality LaTeX report detailing our preprocessing, EDA, RFM, and cohort modeling findings.
 
 ---
 
