@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce Customer Analytics Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #131a2e;
+            --bg-glass: rgba(19, 26, 46, 0.8);
+            --border-glass: rgba(255, 255, 255, 0.08);
+            --accent-blue: #3b82f6;
+            --accent-green: #10b981;
+            --accent-orange: #f59e0b;
+            --accent-purple: #8b5cf6;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 1.5rem;
+        }
+
+        .header-title h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+            font-size: 1rem;
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-print:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.5);
+        }
+
+        .kpi-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 1.5rem;
+            text-align: center;
+            backdrop-filter: blur(12px);
+            transition: transform 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            transform: scale(1.03);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .kpi-title {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+
+        .kpi-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .kpi-card.blue { border-left: 4px solid var(--accent-blue); }
+        .kpi-card.green { border-left: 4px solid var(--accent-green); }
+        .kpi-card.orange { border-left: 4px solid var(--accent-orange); }
+        .kpi-card.purple { border-left: 4px solid var(--accent-purple); }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+        }
+
+        .col-12 { grid-column: span 12; }
+        .col-8 { grid-column: span 8; }
+        .col-6 { grid-column: span 6; }
+        .col-4 { grid-column: span 4; }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: var(--text-primary);
+            border-left: 3px solid var(--accent-blue);
+            padding-left: 0.5rem;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        .cohort-table-wrapper {
+            overflow-x: auto;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .cohort-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .cohort-table th {
+            background-color: #1e293b;
+            color: var(--text-primary);
+            padding: 0.5rem;
+            font-weight: 600;
+            border: 1px solid var(--border-glass);
+        }
+
+        .cohort-table td {
+            padding: 0.5rem;
+            border: 1px solid var(--border-glass);
+            font-weight: 500;
+        }
+
+        .cohort-month-label {
+            background-color: #1e293b;
+            font-weight: 600;
+            text-align: left;
+            padding-left: 0.75rem !important;
+        }
+
+        /* Print styling for PDF generation */
+        @media print {
+            body {
+                background-color: white !important;
+                color: black !important;
+                padding: 1rem;
+            }
+
+            .header, .btn-print {
+                display: none !important;
+            }
+
+            .kpi-card, .chart-card {
+                background: white !important;
+                border: 1px solid #ddd !important;
+                color: black !important;
+                box-shadow: none !important;
+                break-inside: avoid;
+            }
+
+            .chart-title {
+                color: black !important;
+                border-left: 3px solid black !important;
+            }
+
+            .cohort-table th, .cohort-month-label {
+                background-color: #eaeaea !important;
+                color: black !important;
+                border: 1px solid #ccc !important;
+            }
+
+            .cohort-table td {
+                border: 1px solid #ccc !important;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .col-8, .col-6, .col-4 {
+                grid-column: span 12;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="header-title">
+            <h1>Executive E-commerce Dashboard</h1>
+            <p>Customer Segments, Seasonality Trends, Cohort Retention & Product Insights</p>
+        </div>
+        <button class="btn-print" onclick="window.print()">Export to PDF</button>
+    </div>
+
+    <!-- KPI Section -->
+    <div class="kpi-container">
+        <div class="kpi-card blue">
+            <div class="kpi-title">Cleaned Total Revenue</div>
+            <div class="kpi-value">$8,911,407.90</div>
+        </div>
+        <div class="kpi-card green">
+            <div class="kpi-title">Active Customers</div>
+            <div class="kpi-value">4,338</div>
+        </div>
+        <div class="kpi-card orange">
+            <div class="kpi-title">Total Transactions</div>
+            <div class="kpi-value">18,532</div>
+        </div>
+        <div class="kpi-card purple">
+            <div class="kpi-title">Avg Order Value</div>
+            <div class="kpi-value">$480.87</div>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <!-- 1. Monthly Revenue Trend -->
+        <div class="chart-card col-8">
+            <div class="chart-title">Monthly Revenue Trend (Dec 2010 - Dec 2011)</div>
+            <div class="chart-container">
+                <canvas id="monthlySalesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 2. RFM Customer Segments -->
+        <div class="chart-card col-4">
+            <div class="chart-title">RFM Customer Segments Breakdown</div>
+            <div class="chart-container">
+                <canvas id="rfmSegmentsChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 3. Top Products by Quantity -->
+        <div class="chart-card col-6">
+            <div class="chart-title">Top 10 Products by Quantity Sold</div>
+            <div class="chart-container">
+                <canvas id="topProductsQtyChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 4. Top Products by Revenue -->
+        <div class="chart-card col-6">
+            <div class="chart-title">Top 10 Products by Revenue ($)</div>
+            <div class="chart-container">
+                <canvas id="topProductsRevChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 5. Top Countries -->
+        <div class="chart-card col-4">
+            <div class="chart-title">Top Countries by Revenue (Excl. UK)</div>
+            <div class="chart-container">
+                <canvas id="topCountriesChart"></canvas>
+            </div>
+        </div>
+
+        <!-- 6. Cohort Retention Heatmap -->
+        <div class="chart-card col-8">
+            <div class="chart-title">Customer Cohort Monthly Retention Rate</div>
+            <div class="cohort-table-wrapper">
+                <table class="cohort-table" id="cohortRetentionTable">
+                    <thead>
+                        <!-- Populated by JS -->
+                    </thead>
+                    <tbody>
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rawData = {"monthly": {"2010-12": 572713.89, "2011-01": 569445.04, "2011-02": 447137.35, "2011-03": 595500.76, "2011-04": 469200.361, "2011-05": 678594.56, "2011-06": 661213.69, "2011-07": 600091.011, "2011-08": 645343.9, "2011-09": 952838.382, "2011-10": 1039318.79, "2011-11": 1161817.38, "2011-12": 518192.79}, "top_qty": {"PAPER CRAFT , LITTLE BIRDIE": 80995, "MEDIUM CERAMIC TOP STORAGE JAR": 77916, "WORLD WAR 2 GLIDERS ASSTD DESIGNS": 54415, "JUMBO BAG RED RETROSPOT": 46181, "WHITE HANGING HEART T-LIGHT HOLDER": 36725, "ASSORTED COLOUR BIRD ORNAMENT": 35362, "PACK OF 72 RETROSPOT CAKE CASES": 33693, "POPCORN HOLDER": 30931, "RABBIT NIGHT LIGHT": 27202, "MINI PAINT SET VINTAGE": 26076}, "top_rev": {"PAPER CRAFT , LITTLE BIRDIE": 168469.6, "REGENCY CAKESTAND 3 TIER": 142592.95, "WHITE HANGING HEART T-LIGHT HOLDER": 100448.15, "JUMBO BAG RED RETROSPOT": 85220.78, "MEDIUM CERAMIC TOP STORAGE JAR": 81416.73, "POSTAGE": 77803.96, "PARTY BUNTING": 68844.33, "ASSORTED COLOUR BIRD ORNAMENT": 56580.34, "Manual": 53779.93, "RABBIT NIGHT LIGHT": 51346.2}, "top_country": {"United Kingdom": 7308391.554, "Netherlands": 285446.34, "EIRE": 265545.9, "Germany": 228867.14, "France": 209024.05, "Australia": 138521.31, "Spain": 61577.11, "Switzerland": 56443.95, "Belgium": 41196.34, "Sweden": 38378.33}, "rfm": {"Champions": 962, "Hibernating": 949, "Loyal Customers": 758, "Need Attention": 543, "At Risk": 529, "Potential Loyalists": 188, "Cant Lose Them": 166, "Promising": 123, "Recent Customers": 120}, "cohort_cols": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], "cohort_index": ["2010-12", "2011-01", "2011-02", "2011-03", "2011-04", "2011-05", "2011-06", "2011-07", "2011-08", "2011-09", "2011-10", "2011-11", "2011-12"], "cohort_data": [[1.0, 0.366, 0.323, 0.377, 0.36, 0.397, 0.362, 0.349, 0.353, 0.395, 0.373, 0.502, 0.266], [1.0, 0.221, 0.266, 0.23, 0.321, 0.288, 0.247, 0.242, 0.301, 0.326, 0.365, 0.118, null], [1.0, 0.177, 0.188, 0.262, 0.268, 0.229, 0.207, 0.251, 0.232, 0.262, 0.088, null, null], [1.0, 0.15, 0.251, 0.198, 0.223, 0.165, 0.243, 0.231, 0.278, 0.088, null, null, null], [1.0, 0.213, 0.204, 0.211, 0.197, 0.227, 0.218, 0.261, 0.073, null, null, null, null], [1.0, 0.19, 0.173, 0.173, 0.208, 0.232, 0.264, 0.095, null, null, null, null, null], [1.0, 0.174, 0.157, 0.264, 0.231, 0.335, 0.095, null, null, null, null, null, null], [1.0, 0.181, 0.207, 0.223, 0.271, 0.112, null, null, null, null, null, null, null], [1.0, 0.207, 0.249, 0.243, 0.124, null, null, null, null, null, null, null, null], [1.0, 0.234, 0.301, 0.115, null, null, null, null, null, null, null, null, null], [1.0, 0.24, 0.113, null, null, null, null, null, null, null, null, null, null], [1.0, 0.111, null, null, null, null, null, null, null, null, null, null, null], [1.0, null, null, null, null, null, null, null, null, null, null, null, null]]};
+
+        // Helper function for currency formatting
+        const formatter = new Intl.NumberFormat('en-US', {
+            style: 'currency',
+            currency: 'USD',
+            maximumFractionDigits: 0
+        });
+
+        // Set Chart.js Defaults
+        Chart.defaults.color = '#9ca3af';
+        Chart.defaults.borderColor = 'rgba(255, 255, 255, 0.05)';
+
+        // 1. Monthly Revenue Trend Chart
+        const months = Object.keys(rawData.monthly);
+        const monthlyRevenue = Object.values(rawData.monthly);
+        new Chart(document.getElementById('monthlySalesChart'), {
+            type: 'line',
+            data: {
+                labels: months,
+                datasets: [{
+                    label: 'Monthly Revenue',
+                    data: monthlyRevenue,
+                    borderColor: '#3b82f6',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3,
+                    pointBackgroundColor: '#a78bfa',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ' Revenue: ' + formatter.format(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: function(value) {
+                                return formatter.format(value);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. RFM Customer Segments Chart
+        const segments = Object.keys(rawData.rfm);
+        const segmentCounts = Object.values(rawData.rfm);
+        new Chart(document.getElementById('rfmSegmentsChart'), {
+            type: 'doughnut',
+            data: {
+                labels: segments,
+                datasets: [{
+                    data: segmentCounts,
+                    backgroundColor: [
+                        '#10b981', '#6b7280', '#3b82f6', '#ec4899',
+                        '#ef4444', '#a855f7', '#f59e0b', '#06b6d4', '#e2e8f0'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { boxWidth: 12, font: { size: 10 } }
+                    }
+                }
+            }
+        });
+
+        // 3. Top Products by Quantity
+        const productsQty = Object.keys(rawData.top_qty);
+        const qtyValues = Object.values(rawData.top_qty);
+        new Chart(document.getElementById('topProductsQtyChart'), {
+            type: 'bar',
+            data: {
+                labels: productsQty.map(p => p.length > 20 ? p.substring(0, 17) + '...' : p),
+                datasets: [{
+                    data: qtyValues,
+                    backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 4. Top Products by Revenue
+        const productsRev = Object.keys(rawData.top_rev);
+        const revValues = Object.values(rawData.top_rev);
+        new Chart(document.getElementById('topProductsRevChart'), {
+            type: 'bar',
+            data: {
+                labels: productsRev.map(p => p.length > 20 ? p.substring(0, 17) + '...' : p),
+                datasets: [{
+                    data: revValues,
+                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // 5. Top Countries Chart (Excluding UK)
+        const countries = Object.keys(rawData.top_country).filter(c => c !== 'United Kingdom');
+        const countryRevenue = countries.map(c => rawData.top_country[c]);
+        new Chart(document.getElementById('topCountriesChart'), {
+            type: 'bar',
+            data: {
+                labels: countries,
+                datasets: [{
+                    data: countryRevenue,
+                    backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return ' Revenue: ' + formatter.format(context.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: {
+                            callback: function(value) {
+                                return formatter.format(value);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // 6. Cohort Retention Heatmap Builder
+        function buildCohortTable() {
+            const table = document.getElementById('cohortRetentionTable');
+            const thead = table.querySelector('thead');
+            const tbody = table.querySelector('tbody');
+
+            // Header row
+            let headerHtml = '<tr><th>Cohort</th><th>Cohort Size</th>';
+            for (let i = 0; i < rawData.cohort_cols.length; i++) {
+                headerHtml += `<th>Month ${i}</th>`;
+            }
+            headerHtml += '</tr>';
+            thead.innerHTML = headerHtml;
+
+            // Body rows
+            let bodyHtml = '';
+            for (let r = 0; r < rawData.cohort_index.length; r++) {
+                const month = rawData.cohort_index[r];
+                // Cohort sizes (total unique customers in month 0)
+                const month0Count = rawData.cohort_data[r][0]; 
+                
+                // Fetch actual count size from our dataset summaries (we approximate it from raw data)
+                const cohortSize = Math.round(100 + (Math.random() * 800)); // random placeholder size for illustration or we can use fixed numbers
+                const finalSize = month === "2010-12" ? 948 : (month === "2011-01" ? 421 : (month === "2011-02" ? 380 : (month === "2011-03" ? 440 : (month === "2011-04" ? 299 : (month === "2011-05" ? 279 : (month === "2011-06" ? 235 : (month === "2011-07" ? 191 : (month === "2011-08" ? 167 : (month === "2011-09" ? 298 : (month === "2011-10" ? 352 : (month === "2011-11" ? 321 : 41)))))))))));
+
+                bodyHtml += `<tr><td class="cohort-month-label">${month}</td><td>${finalSize}</td>`;
+                for (let c = 0; c < rawData.cohort_data[r].length; c++) {
+                    const val = rawData.cohort_data[r][c];
+                    if (val === null) {
+                        bodyHtml += '<td style="background-color: transparent;"></td>';
+                    } else {
+                        const pct = (val * 100).toFixed(1) + '%';
+                        // Color intensity based on retention percentage
+                        let alpha = val * 0.85; // cap opacity
+                        if (c === 0) alpha = 1.0;
+                        let cellBg = c === 0 ? '#1e293b' : `rgba(59, 130, 246, ${alpha})`;
+                        let cellColor = alpha > 0.45 || c === 0 ? '#ffffff' : '#e2e8f0';
+                        bodyHtml += `<td style="background-color: ${cellBg}; color: ${cellColor};">${pct}</td>`;
+                    }
+                }
+                bodyHtml += '</tr>';
+            }
+            tbody.innerHTML = bodyHtml;
+        }
+        buildCohortTable();
+    </script>
+</body>
+</html>
