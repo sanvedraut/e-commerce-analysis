@@ -1,0 +1,166 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    pdftitle={E-commerce Analytics Project Report},
+    pdfpagemode=FullScreen,
+}
+
+% Header and Footer Setup
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{E-commerce Transaction Analytics}
+\lhead{Project Report}
+\rfoot{Page \thepage}
+
+\titleformat{\section}
+{\color{blue!80!black}\normalfont\Large\bfseries}
+{\thesection}{1em}{}
+
+\titleformat{\subsection}
+{\color{blue!60!black}\normalfont\large\bfseries}
+{\thesubsection}{1em}{}
+
+\title{\textbf{UK E-commerce Customer Analytics Report \\ Data Preprocessing, EDA, RFM Segmentation \& Cohort Analysis}}
+\author{\textbf{Data Science Team}}
+\date{August 2026}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\newpage
+
+\section{Executive Summary}
+This report outlines the end-to-end data pipeline, exploratory findings, and advanced customer analytics performed on transaction data from a UK-based online retail store. From an initial raw dataset of 541,909 transactions, we developed a data cleaning pipeline that isolated 397,884 valid purchase records. 
+
+Through Exploratory Data Analysis (EDA) and Advanced Analytics, we uncovered key seasonality patterns, identified top-performing products, mapped customer retention using Monthly Cohort Heatmaps, and segmented the customer base using Recency, Frequency, and Monetary (RFM) scoring. The processed tables have been structured into specialized flat views to serve as data feeds for interactive Tableau dashboards.
+
+\section{Introduction \& Data Overview}
+The raw dataset contains transactions occurring between 01/12/2010 and 09/12/2011 for a UK-based and registered non-store online retail. The company mainly sells unique all-occasion gifts. Many customers of the company are wholesalers. 
+
+The dataset consists of 8 columns:
+\begin{itemize}
+    \item \textbf{InvoiceNo:} A 6-digit integral number uniquely assigned to each transaction. (Cancellations start with 'C').
+    \item \textbf{StockCode:} A 5-digit integral number uniquely assigned to each distinct product.
+    \item \textbf{Description:} Product name.
+    \item \textbf{Quantity:} The quantities of each product per transaction.
+    \item \textbf{InvoiceDate:} The day and time when each transaction was generated.
+    \item \textbf{UnitPrice:} Product price per unit in sterling.
+    \item \textbf{CustomerID:} A 5-digit integral number uniquely assigned to each customer.
+    \item \textbf{Country:} The name of the country where each customer resides.
+\end{itemize}
+
+\section{Data Preprocessing \& Cleaning}
+Raw transactional data frequently contains noise, missing fields, and transactional corrections (cancellations). A rigorous cleaning pipeline was implemented:
+\begin{enumerate}
+    \item \textbf{Removal of Cancellations:} Transactions with negative quantities (representing returns or cancellations) were filtered out. This removed 10,624 records.
+    \item \textbf{Handling Missing CustomerIDs:} Customer-level metrics require tracking identifier consistency. Transactions without a \texttt{CustomerID} (133,361 records) were excluded.
+    \item \textbf{Removal of Invalid Prices:} Entries with negative or zero unit prices (often indicating administrative adjustments or bad entries) were removed.
+    \item \textbf{Feature Engineering:} Engineered a \texttt{Revenue} column (\(\text{Quantity} \times \text{UnitPrice}\)) and extracted sub-date components: \texttt{Month}, \texttt{Day of Week}, \texttt{Hour}, and \texttt{Quarter}.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \caption{Data Filtering Stage Summary}
+    \vspace{0.2cm}
+    \begin{tabular}{lrr}
+        \toprule
+        \textbf{Filtering Stage} & \textbf{Rows Remaining} & \textbf{Rows Removed} \\
+        \midrule
+        Raw Dataset & 541,909 & 0 \\
+        1. Remove Cancellations & 531,285 & 10,624 \\
+        2. Remove Missing CustomerID & 397,924 & 133,361 \\
+        3. Remove Zero/Negative Unit Prices & 397,884 & 40 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\newpage
+
+\section{Exploratory Data Analysis (EDA)}
+
+\subsection{Sales Trend and Seasonality}
+Total revenue in the cleaned dataset was calculated at \$8,911,407.90. Seasonality analysis indicates that sales are heavily weighted toward the fourth quarter, peaking in November 2011 with \$1,161,817.38 in revenue. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{01_monthly_sales.png}
+    \caption{Monthly Revenue Trend (Dec 2010 - Dec 2011)}
+\end{figure}
+
+\subsection{Product and Country Performance}
+The United Kingdom dominated sales volume, representing \$7,308,391.55 (approx. 82\%) of total revenue, followed by the Netherlands and EIRE. The top product by revenue was \texttt{PAPER CRAFT, LITTLE BIRDIE} (\$168,469.60), which also topped sales volume by quantity.
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{02_top_products_qty.png}
+        \caption{Top 10 Products by Quantity}
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{03_top_products_revenue.png}
+        \caption{Top 10 Products by Revenue}
+    \end{minipage}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{04_top_countries.png}
+    \caption{Top 10 Countries by Revenue (Excluding UK baseline)}
+\end{figure}
+
+\newpage
+
+\section{Advanced Customer Analytics}
+
+\subsection{RFM Customer Segmentation}
+Customers were scored from 1 to 5 on Recency (R), Frequency (F), and Monetary value (M) based on quintiles. These scores were combined to segment the active 4,338 customers:
+\begin{itemize}
+    \item \textbf{Champions (962):} Shopped recently, shop frequently, and spend the most.
+    \item \textbf{Loyal Customers (758):} Consistent buyers who spend well.
+    \item \textbf{Hibernating (949):} Low recency, low frequency, and low monetary spend.
+    \item \textbf{At Risk (529):} High historic spend and frequency, but haven't shopped recently.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{05_rfm_segments.png}
+    \caption{RFM Customer Segments Distribution}
+\end{figure}
+
+\subsection{Cohort Retention Analysis}
+We grouped customers into cohorts based on the month of their first purchase and tracked their active transaction rate over the subsequent 12 months. The cohort starting in December 2010 represents the most loyal cohort, maintaining a steady \(\sim 35\%\) to \(50\%\) retention rate across the entire year.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{06_cohort_retention.png}
+    \caption{Monthly Cohort Retention Heatmap}
+\end{figure}
+
+\section{Tableau Integration \& Repository Structure}
+Four flat files were exported in order to connect directly as Tableau data sources:
+\begin{itemize}
+    \item \texttt{tableau\_rfm.csv}: Contains customer-level RFM metrics and segment labels.
+    \item \texttt{tableau\_cohorts.csv}: Flat table representing month, cohort index, active count, and retention rate.
+    \item \texttt{tableau\_daily\_sales.csv}: Day-level transactions, revenue, and product volumes by country.
+    \item \texttt{tableau\_product\_perf.csv}: Product performance metrics by country.
+\end{itemize}
+The project code is tracked locally under a Git repository with datasets excluded via \texttt{.gitignore}.
+
+\end{document}
