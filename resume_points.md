@@ -31,3 +31,50 @@ This file holds your resume talking points, metrics, and project findings so you
   - Missing CustomerIDs removed: -133,361
   - Negative/zero UnitPrices removed: -40
   - Cleaned: 397,884 rows
+
+---
+
+# Project 2 Resume Statements & Metrics
+
+This section holds your resume talking points, metrics, and project findings for the customer churn prediction analysis.
+
+---
+
+## 💼 Resume Statements
+
+*   **Customer Churn Prediction Analysis | Python, SQL, Statistical Analysis**
+    *   Analyzed **7,032 customer records** to identify churn patterns and customer demographics.
+    *   Performed exploratory data analysis discovering:
+        *   **26.58%** overall churn rate with **39.86%** variation by contract type (Month-to-Month at 42.71% vs. Two-Year at 2.85%).
+        *   Month-to-month contracts show **15x** higher churn rate than two-year contracts, accounting for **94.8% of all churned accounts**.
+        *   Tenure is inversely correlated with churn (new customers in their first 12 months exhibit a high **47.68%** churn rate).
+    *   Built a predictive **Random Forest Classifier** achieving **78.4% accuracy** to identify the top 5 churn factors: Total Charges, Monthly Charges, Tenure, Contract Type, and Payment Method.
+    *   Generated actionable recommendations:
+        *   Transition high-risk month-to-month subscribers to annual plans.
+        *   Target technical check-ups for high-charge Fiber Optic users (41.89% churn).
+        *   Estimated **25%** churn reduction among high-risk segments, representing **436** saved accounts and **$339,271** in recovered annual revenue.
+
+---
+
+## 📊 Key Findings & Metrics
+- **Total Customer Accounts:** 7,032 (after removing 11 rows missing `TotalCharges`)
+- **Overall Churn Rate:** 26.58% (1,869 churned)
+- **At-Risk Segment:** 1,746 customers with model churn probability > 50%
+- **Churn by Contract Type:**
+  - Month-to-month: 42.71% (1,655 out of 3,875)
+  - One year: 11.28% (166 out of 1,472)
+  - Two year: 2.85% (48 out of 1,685)
+- **Churn by Tenure Group:**
+  - 0-12 months: 47.68% (1,037 out of 2,175)
+  - 12-24 months: 28.71% (294 out of 1,024)
+  - 24-48 months: 20.39% (325 out of 1,594)
+  - 48-72 months: 9.51% (213 out of 2,239)
+- **Churn by Internet Service:**
+  - Fiber optic: 41.89% (1,297 out of 3,096)
+  - DSL: 19.00% (459 out of 2,416)
+  - No internet: 7.43% (113 out of 1,520)
+- **Model Evaluation (Random Forest):**
+  - Accuracy: 78.39%
+  - Precision (Churn): 62.24%
+  - Recall (Churn): 48.48%
+  - F1-Score: 54.51%
