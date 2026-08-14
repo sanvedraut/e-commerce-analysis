@@ -1,3 +1,6 @@
+# Ignore separate project directories
+customer-churn-analysis/
+
 # Ignore large transaction dataset CSVs
 ecommerce_data.csv
 ecommerce_cleaned.csv
